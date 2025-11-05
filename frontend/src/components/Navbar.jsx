@@ -27,8 +27,8 @@ const Navbar = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-primary to-green-400 bg-clip-text text-transparent">
-                ElevaTec
+              <span className="text-2xl font-bold bg-gradient-to-r from-primary to-sky-400 bg-clip-text text-transparent">
+                UtecSite
               </span>
             </Link>
           </div>
@@ -107,7 +107,7 @@ const Navbar = () => {
           <div className="hidden md:flex items-center space-x-4">
             <div className="flex items-center space-x-3 bg-gray-800 px-4 py-2 rounded-lg border border-gray-700">
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
+                <div className="w-8 h-8 bg-gradient-to-br from-primary to-sky-600 rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-bold">{user?.name?.charAt(0)}</span>
                 </div>
                 <div className="flex flex-col">
@@ -198,7 +198,7 @@ const Navbar = () => {
             )}
             <div className="px-4 py-3 bg-gray-800 rounded-lg">
               <div className="flex items-center space-x-2 mb-2">
-                <div className="w-8 h-8 bg-gradient-to-br from-primary to-green-600 rounded-full flex items-center justify-center">
+                <div className="w-8 h-8 bg-gradient-to-br from-primary to-sky-600 rounded-full flex items-center justify-center">
                   <span className="text-white text-sm font-bold">{user?.name?.charAt(0)}</span>
                 </div>
                 <div>

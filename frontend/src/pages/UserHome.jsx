@@ -8,6 +8,8 @@ const UserHome = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedType, setSelectedType] = useState('all');
+  const [paginationByType, setPaginationByType] = useState({});
+  const [itemsPerPage] = useState(6);
 
   useEffect(() => {
     fetchElevators();
@@ -143,6 +145,28 @@ const UserHome = () => {
     }
   };
 
+  const getCurrentPage = (type) => {
+    return paginationByType[type] || 1;
+  };
+
+  const getPaginatedSpaces = (spaces, type) => {
+    const currentPage = getCurrentPage(type);
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    return spaces.slice(indexOfFirstItem, indexOfLastItem);
+  };
+
+  const getTotalPages = (spaces) => {
+    return Math.ceil(spaces.length / itemsPerPage);
+  };
+
+  const handlePageChange = (type, pageNumber) => {
+    setPaginationByType({
+      ...paginationByType,
+      [type]: pageNumber,
+    });
+  };
+
   if (loading) {
     return (
       <>
@@ -227,7 +251,7 @@ const UserHome = () => {
                 onClick={() => setSelectedType('all')}
                 className={`px-6 py-3 rounded-lg font-medium transition-all duration-300 flex items-center space-x-2 ${
                   selectedType === 'all'
-                    ? 'bg-gradient-to-r from-primary to-green-600 text-white shadow-lg scale-105'
+                    ? 'bg-gradient-to-r from-primary to-sky-600 text-white shadow-lg scale-105'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
@@ -244,7 +268,7 @@ const UserHome = () => {
                   onClick={() => setSelectedType(type)}
                   className={`px-6 py-3 rounded-lg font-medium transition-all duration-300 flex items-center space-x-2 ${
                     selectedType === type
-                      ? 'bg-gradient-to-r from-primary to-green-600 text-white shadow-lg scale-105'
+                      ? 'bg-gradient-to-r from-primary to-sky-600 text-white shadow-lg scale-105'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
@@ -325,27 +349,90 @@ const UserHome = () => {
           </div>
 
           {/* Spaces by Category */}
-          {Object.entries(getSpacesByType()).map(([type, spaces]) => (
-            <div key={type} className="mb-12">
-              {/* Category Header */}
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="bg-gradient-to-br from-primary to-green-600 p-3 rounded-xl text-white shadow-lg">
-                  {getSpaceTypeIcon(type)}
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900">{getSpaceTypeName(type)}</h2>
-                  <p className="text-sm text-gray-500">{spaces.length} espacio(s) disponible(s)</p>
-                </div>
-              </div>
+          {Object.entries(getSpacesByType()).map(([type, spaces]) => {
+            const paginatedSpaces = getPaginatedSpaces(spaces, type);
+            const totalPages = getTotalPages(spaces);
+            const currentPage = getCurrentPage(type);
 
-              {/* Spaces Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {spaces.map((space) => (
-                  <ElevatorCard key={space.id} elevator={space} />
-                ))}
+            return (
+              <div key={type} className="mb-12">
+                {/* Category Header */}
+                <div className="flex items-center space-x-3 mb-6">
+                  <div className="bg-gradient-to-br from-primary to-sky-600 p-3 rounded-xl text-white shadow-lg">
+                    {getSpaceTypeIcon(type)}
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">{getSpaceTypeName(type)}</h2>
+                    <p className="text-sm text-gray-500">{spaces.length} espacio(s) disponible(s)</p>
+                  </div>
+                </div>
+
+                {/* Spaces Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                  {paginatedSpaces.map((space) => (
+                    <ElevatorCard key={space.id} elevator={space} />
+                  ))}
+                </div>
+
+                {/* Pagination Controls */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center space-x-2 mt-6">
+                    <button
+                      onClick={() => handlePageChange(type, currentPage - 1)}
+                      disabled={currentPage === 1}
+                      className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+
+                    <div className="flex items-center space-x-1">
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                        // Show first, last, current, and adjacent pages
+                        if (
+                          pageNum === 1 ||
+                          pageNum === totalPages ||
+                          (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
+                        ) {
+                          return (
+                            <button
+                              key={pageNum}
+                              onClick={() => handlePageChange(type, pageNum)}
+                              className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                                currentPage === pageNum
+                                  ? 'bg-primary text-white shadow-lg'
+                                  : 'text-gray-700 hover:bg-gray-100'
+                              }`}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        } else if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
+                          return (
+                            <span key={pageNum} className="px-2 text-gray-400">
+                              ...
+                            </span>
+                          );
+                        }
+                        return null;
+                      })}
+                    </div>
+
+                    <button
+                      onClick={() => handlePageChange(type, currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                      className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {elevators.length === 0 && (
             <div className="text-center py-12">
@@ -367,7 +454,7 @@ const UserHome = () => {
               </p>
               <button
                 onClick={() => setSelectedType('all')}
-                className="mt-4 px-6 py-2 bg-primary text-white rounded-lg hover:bg-green-700 transition"
+                className="mt-4 px-6 py-2 bg-primary text-white rounded-lg hover:bg-sky-700 transition"
               >
                 Ver todos los espacios
               </button>

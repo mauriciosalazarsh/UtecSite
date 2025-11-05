@@ -9,6 +9,8 @@ const DeviceManager = () => {
   const [error, setError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingDevice, setEditingDevice] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
   const [formData, setFormData] = useState({
     device_id: '',
     floor: '',
@@ -81,6 +83,20 @@ const DeviceManager = () => {
     setShowModal(true);
   };
 
+  const getPaginatedDevices = () => {
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    return devices.slice(indexOfFirstItem, indexOfLastItem);
+  };
+
+  const getTotalPages = () => {
+    return Math.ceil(devices.length / itemsPerPage);
+  };
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
   if (loading) {
     return (
       <>
@@ -92,6 +108,9 @@ const DeviceManager = () => {
     );
   }
 
+  const paginatedDevices = getPaginatedDevices();
+  const totalPages = getTotalPages();
+
   return (
     <>
       <Navbar />
@@ -101,7 +120,7 @@ const DeviceManager = () => {
             <h1 className="text-3xl font-bold text-secondary">Gestión de Dispositivos</h1>
             <button
               onClick={handleNew}
-              className="bg-primary hover:bg-green-600 text-white px-6 py-3 rounded-md font-medium transition"
+              className="bg-primary hover:bg-sky-600 text-white px-6 py-3 rounded-md font-medium transition"
             >
               + Nuevo Dispositivo
             </button>
@@ -127,7 +146,7 @@ const DeviceManager = () => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {devices.map((device) => (
+                {paginatedDevices.map((device) => (
                   <tr key={device.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                       {device.device_id}
@@ -168,11 +187,75 @@ const DeviceManager = () => {
                 ))}
               </tbody>
             </table>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 px-6">
+                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                  <span>
+                    Mostrando {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, devices.length)} de {devices.length} dispositivos
+                  </span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+
+                  <div className="flex items-center space-x-1">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                      // Show first, last, current, and adjacent pages
+                      if (
+                        pageNum === 1 ||
+                        pageNum === totalPages ||
+                        (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
+                      ) {
+                        return (
+                          <button
+                            key={pageNum}
+                            onClick={() => handlePageChange(pageNum)}
+                            className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                              currentPage === pageNum
+                                ? 'bg-primary text-white shadow-lg'
+                                : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                          >
+                            {pageNum}
+                          </button>
+                        );
+                      } else if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
+                        return (
+                          <span key={pageNum} className="px-2 text-gray-400">
+                            ...
+                          </span>
+                        );
+                      }
+                      return null;
+                    })}
+                  </div>
+
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Elevators Summary */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-semibold text-secondary mb-4">Ascensores Registrados</h2>
+            <h2 className="text-xl font-semibold text-secondary mb-4">Ambientes Registrados</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {elevators.map((elevator) => (
                 <div key={elevator.id} className="border border-gray-200 rounded-lg p-4">
@@ -231,7 +314,7 @@ const DeviceManager = () => {
               <div className="flex space-x-4 pt-4">
                 <button
                   type="submit"
-                  className="flex-1 bg-primary hover:bg-green-600 text-white py-2 rounded-md transition"
+                  className="flex-1 bg-primary hover:bg-sky-600 text-white py-2 rounded-md transition"
                 >
                   {editingDevice ? 'Actualizar' : 'Crear'}
                 </button>

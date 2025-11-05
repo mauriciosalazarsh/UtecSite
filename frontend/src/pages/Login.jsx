@@ -75,11 +75,11 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-primary flex items-center justify-center px-4 relative overflow-hidden">
+    <div className="min-h-screen bg-white flex items-center justify-center px-4 relative overflow-hidden">
       {/* Decorative background elements */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 -left-20 w-96 h-96 bg-primary opacity-10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 -right-20 w-96 h-96 bg-green-400 opacity-10 rounded-full blur-3xl"></div>
+        <div className="absolute top-20 -left-20 w-96 h-96 bg-primary opacity-5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 -right-20 w-96 h-96 bg-sky-400 opacity-5 rounded-full blur-3xl"></div>
       </div>
 
       <div className="max-w-md w-full relative z-10">
@@ -91,17 +91,17 @@ const Login = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-primary to-green-400 bg-clip-text text-transparent">
-              ElevaTec
+            <h1 className="text-5xl font-bold bg-gradient-to-r from-primary to-sky-400 bg-clip-text text-transparent">
+              UtecSite
             </h1>
           </div>
-          <p className="text-gray-400 text-lg">Sistema de Monitoreo Inteligente</p>
+          <p className="text-gray-600 text-lg">Sistema de Monitoreo Inteligente</p>
           <p className="text-gray-500 text-sm mt-2">Control de aforo en tiempo real</p>
         </div>
 
         {/* Login card */}
-        <div className="bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-white/20">
-          <h2 className="text-2xl font-bold text-white mb-6 text-center">
+        <div className="bg-white backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-gray-200">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
             {isRegister ? 'Crear Cuenta' : 'Iniciar Sesión'}
           </h2>
 
@@ -140,7 +140,7 @@ const Login = () => {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-gray-400 backdrop-blur-sm transition"
+                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 placeholder-gray-400 transition"
                     placeholder="Tu nombre completo"
                     required={isRegister}
                   />
@@ -163,8 +163,8 @@ const Login = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-gray-400 backdrop-blur-sm transition"
-                  placeholder="usuario@elevatec.com"
+                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 placeholder-gray-400 transition"
+                  placeholder="usuario@utecsite.com"
                   required
                 />
               </div>
@@ -185,7 +185,7 @@ const Login = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-gray-400 backdrop-blur-sm transition"
+                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 placeholder-gray-400 transition"
                   placeholder="••••••••"
                   required
                 />
@@ -208,7 +208,7 @@ const Login = () => {
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-white placeholder-gray-400 backdrop-blur-sm transition"
+                    className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 placeholder-gray-400 transition"
                     placeholder="••••••••"
                     required={isRegister}
                   />
@@ -219,7 +219,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-primary to-green-600 hover:from-green-600 hover:to-primary text-white font-semibold py-3 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:scale-[1.02] flex items-center justify-center space-x-2"
+              className="w-full bg-gradient-to-r from-primary to-sky-600 hover:from-sky-600 hover:to-primary text-white font-semibold py-3 rounded-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:scale-[1.02] flex items-center justify-center space-x-2"
             >
               {loading ? (
                 <>
@@ -253,7 +253,7 @@ const Login = () => {
                 setError('');
                 setSuccess('');
               }}
-              className="text-gray-300 hover:text-primary transition text-sm"
+              className="text-gray-600 hover:text-primary transition text-sm"
             >
               {isRegister ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate'}
             </button>
@@ -261,13 +261,13 @@ const Login = () => {
 
           {/* Demo credentials - only show on login */}
           {!isRegister && (
-            <div className="mt-6 pt-6 border-t border-white/10">
+            <div className="mt-6 pt-6 border-t border-gray-200">
               <div className="flex items-center justify-between">
-                <p className="text-gray-400 text-sm">Credenciales de prueba:</p>
+                <p className="text-gray-600 text-sm">Credenciales de prueba:</p>
                 <button
                   type="button"
                   onClick={fillDemoCredentials}
-                  className="text-primary hover:text-green-400 text-sm font-medium transition flex items-center space-x-1"
+                  className="text-primary hover:text-sky-400 text-sm font-medium transition flex items-center space-x-1"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -275,9 +275,9 @@ const Login = () => {
                   <span>Usar demo</span>
                 </button>
               </div>
-              <div className="mt-2 bg-white/5 rounded-lg p-3 border border-white/10">
-                <p className="font-mono text-xs text-gray-300">admin@elevatec.com</p>
-                <p className="font-mono text-xs text-gray-300">admin123</p>
+              <div className="mt-2 bg-gray-50 rounded-lg p-3 border border-gray-200">
+                <p className="font-mono text-xs text-gray-700">admin@elevatec.com</p>
+                <p className="font-mono text-xs text-gray-700">admin123</p>
               </div>
             </div>
           )}
@@ -285,7 +285,7 @@ const Login = () => {
 
         {/* Footer */}
         <div className="mt-8 text-center text-gray-500 text-sm">
-          <p>© 2025 ElevaTec. Sistema de monitoreo inteligente.</p>
+          <p>© 2025 UtecSite. Sistema de monitoreo inteligente.</p>
         </div>
       </div>
     </div>

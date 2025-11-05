@@ -44,16 +44,16 @@ def create_app():
         from app.models.user import User
         from werkzeug.security import generate_password_hash
 
-        admin = User.query.filter_by(email='admin@elevatec.com').first()
+        admin = User.query.filter_by(email='admin@flowly.com').first()
         if not admin:
             admin = User(
                 name='Administrator',
-                email='admin@elevatec.com',
+                email='admin@flowly.com',
                 password_hash=generate_password_hash('admin123'),
                 role='admin'
             )
             db.session.add(admin)
             db.session.commit()
-            print("Default admin user created: admin@elevatec.com / admin123")
+            print("Default admin user created: admin@flowly.com / admin123")
 
     return app

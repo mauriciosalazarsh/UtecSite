@@ -1,0 +1,355 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\definecolor{utecblue}{RGB}{14,165,233}
+\definecolor{darkblue}{RGB}{12,74,110}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    filecolor=magenta,
+    urlcolor=utecblue,
+    pdftitle={Informe de Proyecto - UtecSite},
+    pdfpagemode=FullScreen,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\lhead{Informe de Avance}
+\rfoot{Página \thepage}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{darkblue}}{\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{utecblue}}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\Huge\bfseries\color{darkblue} UtecSite\par}
+    \vspace{0.5cm}
+    {\Large Sistema de Monitoreo de Espacios en Tiempo Real\par}
+    \vspace{2cm}
+
+    {\LARGE\bfseries Informe del Proyecto\par}
+    \vspace{0.5cm}
+    {\large Cognitive Computing\par}
+    \vspace{1cm}
+
+    {\large\textbf{Grupo 7}\par}
+    \vspace{1cm}
+
+    \begin{tabular}{l}
+        Najarro Mancco, Christopher Eloy \\[0.3cm]
+        Ninantay Alza, Jorge Alfredo \\[0.3cm]
+        Salazar Hillenbrand, Mauricio \textit{(Responsable)} \\
+    \end{tabular}
+
+    \vspace{2cm}
+
+    {\large Universidad de Ingeniería y Tecnología - UTEC\par}
+    \vspace{0.5cm}
+    {\large \today\par}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Descripción del Proyecto}
+
+UtecSite es un sistema web de monitoreo de ocupación en tiempo real para espacios compartidos. Utiliza Computer Vision para detectar personas y proporciona información de ocupación a través de una interfaz web.
+
+\subsection{Objetivo}
+
+Desarrollar un sistema que permita monitorear la ocupación de diferentes espacios (salones, bibliotecas, cafeterías, laboratorios, gimnasio, ascensores) en tiempo real utilizando cámaras ESP32-CAM y detección con YOLO.
+
+\section{Arquitectura del Sistema}
+
+\subsection{Stack Tecnológico}
+
+\textbf{Frontend:}
+\begin{itemize}
+    \item React 18 con Vite
+    \item TailwindCSS
+    \item React Router
+    \item Axios
+    \item Recharts
+\end{itemize}
+
+\textbf{Backend:}
+\begin{itemize}
+    \item Python 3.11 + Flask
+    \item Flask-JWT-Extended
+    \item SQLAlchemy ORM
+    \item PostgreSQL 15
+\end{itemize}
+
+\textbf{Computer Vision:}
+\begin{itemize}
+    \item OpenCV
+    \item YOLO (simulado)
+    \item Simulador ESP32-CAM en Python
+\end{itemize}
+
+\textbf{Infraestructura:}
+\begin{itemize}
+    \item Docker + Docker Compose
+    \item Git/GitHub
+\end{itemize}
+
+\section{Funcionalidades Implementadas}
+
+\subsection{Autenticación}
+
+\begin{itemize}
+    \item Login con JWT
+    \item Registro público (crea usuarios con rol 'client')
+    \item Sistema de roles: 'admin' y 'client'
+    \item Contraseñas hasheadas con Werkzeug
+\end{itemize}
+
+\subsection{Dashboard Administrativo}
+
+\begin{itemize}
+    \item Métricas: total espacios, promedio ocupación, disponibles, llenos
+    \item Gráficos: distribución de aforo, horas pico, tendencia diaria
+    \item Tabla de espacios con filtros por tipo
+    \item Paginación (10 items por página)
+    \item Actualización automática cada 10 segundos
+\end{itemize}
+
+\subsection{Vista Cliente}
+
+\begin{itemize}
+    \item Cards de espacios agrupados por categoría
+    \item Filtros por tipo de espacio
+    \item Estadísticas rápidas (disponibles, moderados, llenos)
+    \item Paginación por categoría (6 items por página)
+    \item Actualización automática cada 5 segundos
+\end{itemize}
+
+\subsection{Gestión de Dispositivos}
+
+\begin{itemize}
+    \item CRUD completo de dispositivos ESP32-CAM
+    \item Listado con estado (online/offline)
+    \item Paginación (10 items por página)
+    \item Visualización de espacios registrados
+\end{itemize}
+
+\subsection{Landing Page}
+
+Página pública con información del sistema, características y llamado a acción para login/registro.
+
+\section{Modelo de Datos}
+
+\subsection{Tabla: users}
+\begin{itemize}
+    \item id (PK)
+    \item name
+    \item email (único)
+    \item password\_hash
+    \item role ('admin' o 'client')
+    \item created\_at
+\end{itemize}
+
+\subsection{Tabla: elevators (Espacios)}
+\begin{itemize}
+    \item id (PK)
+    \item name
+    \item floor
+    \item capacity
+    \item current\_people
+    \item device\_id
+    \item space\_type ('salon', 'biblioteca', 'cafeteria', 'laboratorio', 'gimnasio', 'ascensor')
+\end{itemize}
+
+\subsection{Tabla: devices}
+\begin{itemize}
+    \item id (PK)
+    \item device\_id (único)
+    \item floor
+    \item ip\_address
+    \item status ('online' o 'offline')
+    \item last\_seen
+\end{itemize}
+
+\section{API Endpoints}
+
+\subsection{Autenticación}
+\begin{itemize}
+    \item POST /api/login
+    \item POST /api/register
+    \item GET /api/me (requiere JWT)
+\end{itemize}
+
+\subsection{Espacios}
+\begin{itemize}
+    \item GET /api/elevators
+    \item GET /api/metrics
+\end{itemize}
+
+\subsection{Dispositivos}
+\begin{itemize}
+    \item GET /api/devices
+    \item POST /api/devices (admin)
+    \item PUT /api/devices/<id> (admin)
+    \item DELETE /api/devices/<id> (admin)
+\end{itemize}
+
+\section{Datos de Prueba}
+
+\textbf{Nota:} Todos los datos de ocupación son sintéticos generados por el simulador.
+
+\subsection{Usuarios}
+\begin{itemize}
+    \item Admin: admin@elevatec.com / admin123
+    \item Cliente: user@elevatec.com / user123
+\end{itemize}
+
+\subsection{Espacios Registrados (25 total)}
+
+\begin{itemize}
+    \item 5 Salones (capacidad: 30-50)
+    \item 4 Bibliotecas (capacidad: 60-100)
+    \item 4 Cafeterías (capacidad: 50-150)
+    \item 6 Laboratorios (capacidad: 25-40)
+    \item 1 Gimnasio (capacidad: 80)
+    \item 5 Ascensores (capacidad: 8-12)
+\end{itemize}
+
+\subsection{Simulador ESP32-CAM}
+
+Script Python que genera datos sintéticos de ocupación:
+\begin{itemize}
+    \item Genera conteos aleatorios de personas
+    \item Envía datos cada 5 segundos
+    \item Simula múltiples dispositivos
+\end{itemize}
+
+\section{Despliegue}
+
+\subsection{Docker Compose}
+
+Tres servicios containerizados:
+\begin{itemize}
+    \item \textbf{frontend:} React en puerto 5173
+    \item \textbf{backend:} Flask en puerto 5000
+    \item \textbf{db:} PostgreSQL en puerto 5432
+\end{itemize}
+
+\subsection{Configuración}
+
+\textbf{Base de datos:}
+\begin{verbatim}
+Host: localhost
+Puerto: 5432
+Database: elevadb
+Usuario: elevadmin
+Password: elevapass
+\end{verbatim}
+
+\textbf{Comandos:}
+\begin{verbatim}
+docker-compose up -d
+docker-compose exec backend python init_db.py
+\end{verbatim}
+
+\section{Estructura del Proyecto}
+
+\begin{verbatim}
+ProyectoFinal/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── ElevatorCard.jsx
+│   │   │   ├── DashboardChart.jsx
+│   │   │   └── PrivateRoute.jsx
+│   │   ├── pages/
+│   │   │   ├── LandingPage.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── AdminDashboard.jsx
+│   │   │   ├── DeviceManager.jsx
+│   │   │   └── UserHome.jsx
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   └── App.jsx
+│   ├── tailwind.config.js
+│   └── package.json
+├── backend/
+│   ├── app/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── __init__.py
+│   ├── simulator/
+│   │   └── esp32_simulator.py
+│   ├── init_db.py
+│   └── requirements.txt
+└── docker-compose.yml
+\end{verbatim}
+
+\section{Versiones Implementadas}
+
+\subsection{v1.0 - Core}
+Sistema básico de monitoreo con autenticación JWT.
+
+\subsection{v2.0 - Multi-Espacios}
+Soporte para 6 tipos diferentes de espacios con filtros.
+
+\subsection{v3.0 - Registro}
+Registro público de usuarios con rol cliente.
+
+\subsection{v4.0 - Paginación}
+Paginación en todas las listas del sistema.
+
+\subsection{v5.0 - Rebranding}
+Cambio de nombre a UtecSite y colores celestes.
+
+\section{Limitaciones}
+
+\begin{itemize}
+    \item Detección de personas simulada (no usa YOLO real)
+    \item Datos de ocupación sintéticos
+    \item No hay dispositivos ESP32-CAM físicos
+    \item Sin WebSockets (usa polling)
+    \item Sin sistema de notificaciones
+\end{itemize}
+
+\section{Repositorio}
+
+\textbf{GitHub:} \url{https://github.com/mauriciosalazarsh/ElevaTec}
+
+\section{Equipo}
+
+\textbf{Grupo:} 7
+
+\textbf{Integrantes:}
+\begin{itemize}
+    \item Najarro Mancco, Christopher Eloy
+    \item Ninantay Alza, Jorge Alfredo
+    \item Salazar Hillenbrand, Mauricio (Responsable)
+\end{itemize}
+
+\textbf{Curso:} Cognitive Computing
+
+\textbf{Institución:} Universidad de Ingeniería y Tecnología (UTEC)
+
+\end{document}

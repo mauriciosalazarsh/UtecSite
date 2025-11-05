@@ -9,6 +9,8 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedType, setSelectedType] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(10);
 
   useEffect(() => {
     fetchData();
@@ -48,6 +50,27 @@ const AdminDashboard = () => {
   const getFilteredSpaces = () => {
     if (selectedType === 'all') return spaces;
     return spaces.filter((space) => space.space_type === selectedType);
+  };
+
+  const getPaginatedSpaces = () => {
+    const filtered = getFilteredSpaces();
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    return filtered.slice(indexOfFirstItem, indexOfLastItem);
+  };
+
+  const getTotalPages = () => {
+    const filtered = getFilteredSpaces();
+    return Math.ceil(filtered.length / itemsPerPage);
+  };
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const handleFilterChange = (type) => {
+    setSelectedType(type);
+    setCurrentPage(1); // Reset to first page when filter changes
   };
 
   const getFilteredMetrics = () => {
@@ -142,7 +165,9 @@ const AdminDashboard = () => {
 
   const spacesByType = getSpacesByType();
   const filteredSpaces = getFilteredSpaces();
+  const paginatedSpaces = getPaginatedSpaces();
   const filteredMetrics = getFilteredMetrics();
+  const totalPages = getTotalPages();
 
   return (
     <>
@@ -153,7 +178,7 @@ const AdminDashboard = () => {
             <h1 className="text-3xl font-bold text-secondary">Panel de Administración</h1>
             {selectedType !== 'all' && (
               <button
-                onClick={() => setSelectedType('all')}
+                onClick={() => handleFilterChange('all')}
                 className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition flex items-center space-x-2"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -253,7 +278,7 @@ const AdminDashboard = () => {
                 <div
                   key={type}
                   className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border-2 border-gray-200 hover:border-primary transition-all cursor-pointer"
-                  onClick={() => setSelectedType(type)}
+                  onClick={() => handleFilterChange(type)}
                 >
                   <div className="flex items-center space-x-3 mb-2">
                     <div className="text-primary">
@@ -305,7 +330,7 @@ const AdminDashboard = () => {
               <h2 className="text-xl font-semibold text-gray-900">Estado de Espacios en Tiempo Real</h2>
               <div className="flex items-center space-x-2">
                 <button
-                  onClick={() => setSelectedType('all')}
+                  onClick={() => handleFilterChange('all')}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
                     selectedType === 'all'
                       ? 'bg-primary text-white shadow-lg'
@@ -317,7 +342,7 @@ const AdminDashboard = () => {
                 {Object.entries(spacesByType).map(([type, typeSpaces]) => (
                   <button
                     key={type}
-                    onClick={() => setSelectedType(type)}
+                    onClick={() => handleFilterChange(type)}
                     className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
                       selectedType === type
                         ? 'bg-primary text-white shadow-lg'
@@ -343,7 +368,7 @@ const AdminDashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {filteredSpaces.map((space) => (
+                  {paginatedSpaces.map((space) => (
                     <tr key={space.id} className="hover:bg-gray-50 transition">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
@@ -405,6 +430,70 @@ const AdminDashboard = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4">
+                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                  <span>
+                    Mostrando {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, filteredSpaces.length)} de {filteredSpaces.length} espacios
+                  </span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+
+                  <div className="flex items-center space-x-1">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
+                      // Show first, last, current, and adjacent pages
+                      if (
+                        pageNum === 1 ||
+                        pageNum === totalPages ||
+                        (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
+                      ) {
+                        return (
+                          <button
+                            key={pageNum}
+                            onClick={() => handlePageChange(pageNum)}
+                            className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                              currentPage === pageNum
+                                ? 'bg-primary text-white shadow-lg'
+                                : 'text-gray-700 hover:bg-gray-100'
+                            }`}
+                          >
+                            {pageNum}
+                          </button>
+                        );
+                      } else if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
+                        return (
+                          <span key={pageNum} className="px-2 text-gray-400">
+                            ...
+                          </span>
+                        );
+                      }
+                      return null;
+                    })}
+                  </div>
+
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Auto-refresh indicator */}
