@@ -1,14 +1,14 @@
-name: Staging CI/CD
+name: Trunk CI/CD
 
 on:
   push:
-    branches: [staging]
+    branches: [main]
   pull_request:
-    branches: [staging]
+    branches: [main]
 
 jobs:
   test:
-    name: Run Tests
+    name: Test & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -22,8 +22,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: ./backend
-        run: |
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Run backend tests
         working-directory: ./backend
@@ -40,10 +39,6 @@ jobs:
         working-directory: ./frontend
         run: npm install
 
-      - name: Lint frontend
-        working-directory: ./frontend
-        run: npm run lint || echo "Linting completed"
-
       - name: Build frontend
         working-directory: ./frontend
         run: npm run build
@@ -59,18 +54,41 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Deploy to Staging Server
+      - name: Deploy to Staging
         run: |
-          echo "Deploying to staging environment..."
-          # Comandos de deploy para staging
-          # Ejemplo: docker-compose up -d
+          echo "Deploying to staging..."
+          # Comandos de deploy a staging
 
       - name: Run smoke tests
         run: |
           echo "Running smoke tests..."
           # curl https://staging.flowly.com/health
 
-      - name: Notify deployment
+  deploy-production:
+    name: Deploy to Production
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Production
         run: |
-          echo "✅ Deployed to Staging - Awaiting approval for production"
-          echo "URL: https://staging.flowly.com"
+          echo "Deploying to production..."
+          # Comandos de deploy a producción
+
+      - name: Create Release Tag
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          VERSION="v$(date +%Y.%m.%d-%H%M)"
+          git tag -a "$VERSION" -m "Release $VERSION"
+          git push origin "$VERSION"
+
+      - name: Run health checks
+        run: |
+          echo "Running health checks..."
+          # curl https://flowly.com/api/health

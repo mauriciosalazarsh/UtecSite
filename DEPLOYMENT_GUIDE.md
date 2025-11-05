@@ -1,175 +1,142 @@
-# 🚀 Guía de Deployment - Flowly
+# 🚀 Guía de Deployment - Flowly (Trunk-Based Development)
 
-## 📊 Arquitectura de Branches
+## 📊 Arquitectura Trunk-Based
 
 ```
-main (production)          ← Solo código en producción
+main (trunk - producción)
   ↑
-staging (pre-production)   ← Testing antes de producción
-  ↑
-develop (development)      ← Desarrollo activo
-  ↑
-feature/* (features)       ← Nuevas funcionalidades
-hotfix/* (hotfixes)        ← Correcciones urgentes
+  ├── feature/short-lived-1 (1-3 días max)
+  ├── feature/short-lived-2 (1-3 días max)
+  └── fix/quick-fix (horas)
 ```
+
+**Principios:**
+- Una sola branch principal: `main`
+- Feature branches de corta duración (1-3 días)
+- Commits pequeños y frecuentes
+- CI/CD automático desde `main`
+- Deploy continuo a staging → production
 
 ---
 
-## 🔄 Flujo de Trabajo (GitFlow)
+## 🔄 Flujo de Trabajo
 
 ### 1. Desarrollo de Nueva Funcionalidad
 
 ```bash
-# 1. Crear feature branch desde develop
-git checkout develop
-git pull origin develop
-git checkout -b feature/nombre-funcionalidad
-
-# 2. Hacer cambios y commits
-git add .
-git commit -m "feat: descripción del cambio"
-
-# 3. Push y crear Pull Request
-git push -u origin feature/nombre-funcionalidad
-```
-
-**En GitHub:**
-- Crear PR de `feature/nombre-funcionalidad` → `develop`
-- Esperar checks automáticos
-- Obtener code review
-- Merge cuando esté aprobado
-
----
-
-### 2. Deploy a Development
-
-```bash
-# Los cambios mergeados a develop se despliegan automáticamente
-git checkout develop
-git merge feature/nombre-funcionalidad
-git push origin develop
-```
-
-**Automático:**
-- ✅ GitHub Actions corre tests
-- ✅ Build del frontend
-- ✅ Deploy a environment: development
-- 🔗 URL: https://dev.flowly.com
-
----
-
-### 3. Deploy a Staging (Pre-producción)
-
-```bash
-# Cuando develop está estable, promover a staging
-git checkout staging
-git pull origin staging
-git merge develop
-git push origin staging
-```
-
-**Automático:**
-- ✅ Corre todos los tests
-- ✅ Linting y validaciones
-- ✅ Build optimizado
-- ⏸️ **Requiere 1 aprobación** manual
-- ✅ Deploy a environment: staging
-- 🔗 URL: https://staging.flowly.com
-
-**En GitHub:**
-- Ve a Actions → Staging deployment
-- Click en "Review deployments"
-- Aprobar el deployment
-
----
-
-### 4. Deploy a Production
-
-```bash
-# Cuando staging está probado y validado
+# 1. Crear feature branch desde main (SIEMPRE corta duración)
 git checkout main
 git pull origin main
-git merge staging
+git checkout -b feature/nombre-corto
+
+# 2. Hacer cambios pequeños y commits frecuentes
+git add .
+git commit -m "feat: pequeño cambio incremental"
+
+# 3. Push frecuente (al menos 1 vez al día)
+git push -u origin feature/nombre-corto
+
+# 4. Cuando esté listo (1-3 días max), crear PR
+# PR → main (con revisión rápida)
+```
+
+**En GitHub:**
+- Crear PR de `feature/nombre-corto` → `main`
+- Esperar checks automáticos (< 5 minutos)
+- Revisión rápida (< 1 hora ideal)
+- Merge inmediato cuando pase tests
+
+---
+
+### 2. Deploy Automático desde Main
+
+```bash
+# Cuando merges a main, el CI/CD se activa automáticamente:
+git checkout main
+git merge feature/nombre-corto
 git push origin main
 ```
 
-**Automático:**
-- ✅ Tests completos + coverage
-- ✅ Security scanning (bandit, npm audit)
-- ✅ Lint y validaciones
-- ⏸️ **Requiere 2 aprobaciones** + wait time
-- ✅ Backup automático
-- ✅ Deploy a environment: production
-- ✅ Health checks post-deployment
-- ✅ Git tag automático (vYYYY.MM.DD-HHMM)
-- 🔗 URL: https://flowly.com
+**Pipeline Automático:**
+1. ✅ Tests automáticos (backend + frontend)
+2. ✅ Build y validación
+3. ✅ **Auto-deploy a Staging** (staging.flowly.com)
+4. ✅ Smoke tests en staging
+5. ⏸️ **Requiere aprobación manual** (1 persona)
+6. ✅ **Auto-deploy a Production** (flowly.com)
+7. ✅ Health checks en producción
+8. ✅ Git tag automático (vYYYY.MM.DD-HHMM)
 
-**En GitHub:**
-- Ve a Actions → Production deployment
-- Click en "Review deployments"
-- **2 personas** deben aprobar
-- Esperar timer de seguridad (5 min)
-- Deploy se ejecuta automáticamente
+---
+
+### 3. Hotfixes (Correcciones Urgentes)
+
+En trunk-based, los hotfixes son rápidos:
+
+```bash
+# 1. Crear fix branch desde main
+git checkout main
+git pull origin main
+git checkout -b fix/descripcion-bug
+
+# 2. Hacer fix (minutos u horas, no días)
+git add .
+git commit -m "fix: corrige bug crítico en X"
+
+# 3. Push y PR inmediato
+git push -u origin fix/descripcion-bug
+# Crear PR → main (fast-track review)
+```
+
+**Fast-track:** Los fixes críticos se revisan y mergean en minutos.
 
 ---
 
 ## 🔐 Configuración de GitHub
 
-### PASO A: Protección de Branches
-
-**En GitHub: Settings → Branches → Add rule**
-
-#### Para `main`:
-- Branch name pattern: `main`
-- ✅ Require a pull request before merging
-- ✅ Require approvals: 2
-- ✅ Require status checks to pass
-  - `test`
-  - `lint-and-test`
-- ✅ Require branches to be up to date
-- ✅ Do not allow bypassing the above settings
-- ✅ Restrict who can push: Admin only
-
-#### Para `staging`:
-- Branch name pattern: `staging`
-- ✅ Require a pull request before merging
-- ✅ Require approvals: 1
-- ✅ Require status checks to pass
-  - `test`
-
-#### Para `develop`:
-- Branch name pattern: `develop`
-- ✅ Require a pull request before merging
-- ✅ Require approvals: 1
-- ✅ Require status checks to pass
-  - `lint-and-test`
-
----
-
-### PASO B: GitHub Environments
+### PASO A: GitHub Environments
 
 **En GitHub: Settings → Environments**
 
-#### Environment: `development`
-- Deployment branches: `develop` only
-- No protection rules (deploy inmediato)
-
 #### Environment: `staging`
-- Deployment branches: `staging` only
-- ✅ Required reviewers: 1 persona
+- Deployment branches: `main` only
+- **No requiere aprobación** (auto-deploy)
 - Secrets:
   - `STAGING_DATABASE_URL`
   - `STAGING_API_URL`
+  - `STAGING_SECRET_KEY`
+  - `STAGING_JWT_SECRET`
 
 #### Environment: `production`
 - Deployment branches: `main` only
-- ✅ Required reviewers: 2 personas
-- ✅ Wait timer: 5 minutes
+- ✅ **Required reviewers: 1 persona** (tú o tu equipo)
+- ✅ **Wait timer: 0 minutos** (opcional: 5 min para seguridad)
 - Secrets:
   - `PROD_DATABASE_URL`
   - `PROD_API_URL`
   - `PROD_SECRET_KEY`
   - `PROD_JWT_SECRET`
+
+---
+
+### PASO B: Branch Protection (solo main)
+
+**En GitHub: Settings → Branches → Add rule**
+
+#### Para `main`:
+- Branch name pattern: `main`
+- ✅ **Require a pull request before merging**
+- ✅ **Require approvals: 1**
+- ✅ **Require status checks to pass**
+  - `test`
+  - `Test & Build`
+- ✅ **Require branches to be up to date**
+- ✅ **Require conversation resolution before merging**
+- ✅ **Do not allow bypassing the above settings**
+
+**NO necesitas:**
+- ❌ Protección para `develop` (no existe)
+- ❌ Protección para `staging` (no existe)
 
 ---
 
@@ -177,35 +144,36 @@ git push origin main
 
 **En GitHub: Settings → Secrets and variables → Actions**
 
-#### Repository Secrets (compartidos):
+#### Repository Secrets (desarrollo local):
 ```
-DATABASE_URL
-SECRET_KEY
-JWT_SECRET_KEY
+DATABASE_URL=postgresql://user:pass@localhost:5432/flowly
+SECRET_KEY=dev-secret-key
+JWT_SECRET_KEY=dev-jwt-secret
 ```
 
-#### Environment-specific Secrets:
-- **Development:**
-  - `DEV_DATABASE_URL`
-  - `DEV_API_URL`
+#### Environment: `staging`
+```
+STAGING_DATABASE_URL=postgresql://user:pass@staging-db:5432/flowly_staging
+STAGING_API_URL=https://staging.flowly.com
+STAGING_SECRET_KEY=[generado con: openssl rand -hex 32]
+STAGING_JWT_SECRET=[generado con: openssl rand -hex 32]
+```
 
-- **Staging:**
-  - `STAGING_DATABASE_URL`
-  - `STAGING_API_URL`
-
-- **Production:**
-  - `PROD_DATABASE_URL`
-  - `PROD_API_URL`
-  - `PROD_SECRET_KEY`
-  - `PROD_JWT_SECRET`
+#### Environment: `production`
+```
+PROD_DATABASE_URL=postgresql://user:pass@prod-db:5432/flowly_prod
+PROD_API_URL=https://flowly.com
+PROD_SECRET_KEY=[SUPER SEGURO - openssl rand -hex 32]
+PROD_JWT_SECRET=[SUPER SEGURO - openssl rand -hex 32]
+```
 
 ---
 
 ## 🔧 Configuración Local
 
-### Variables de Entorno por Ambiente
+### Variables de Entorno
 
-#### `.env.development`
+#### `.env.local` (desarrollo)
 ```bash
 DATABASE_URL=postgresql://user:pass@localhost:5432/flowly_dev
 SECRET_KEY=dev-secret-key
@@ -213,15 +181,15 @@ JWT_SECRET_KEY=dev-jwt-secret
 API_URL=http://localhost:5000
 ```
 
-#### `.env.staging`
+#### `.env.staging` (staging environment)
 ```bash
-DATABASE_URL=postgresql://user:pass@staging-db:5432/flowly_staging
+DATABASE_URL=${STAGING_DATABASE_URL}
 SECRET_KEY=${STAGING_SECRET_KEY}
 JWT_SECRET_KEY=${STAGING_JWT_SECRET}
 API_URL=https://staging.flowly.com
 ```
 
-#### `.env.production`
+#### `.env.production` (production environment)
 ```bash
 DATABASE_URL=${PROD_DATABASE_URL}
 SECRET_KEY=${PROD_SECRET_KEY}
@@ -233,193 +201,208 @@ API_URL=https://flowly.com
 
 ## 📝 Comandos Útiles
 
-### Verificar estado de branches
+### Workflow diario
 ```bash
-git branch -a
-git log --oneline --graph --all --decorate
-```
-
-### Sincronizar con remoto
-```bash
-git fetch --all --prune
-```
-
-### Ver deployments activos
-```bash
-# En GitHub web: Actions → Deployments
-# O usar gh CLI:
-gh run list --workflow=production.yml
-```
-
-### Rollback en caso de emergencia
-```bash
-# En production
-git revert HEAD
-git push origin main
-
-# O revertir a commit específico
-git revert <commit-hash>
-git push origin main
-```
-
----
-
-## 🚨 Hotfixes (Correcciones Urgentes)
-
-Cuando hay un bug crítico en producción:
-
-```bash
-# 1. Crear hotfix desde main
+# Actualizar main
 git checkout main
 git pull origin main
-git checkout -b hotfix/descripcion-bug
 
-# 2. Hacer fix y commit
+# Nueva feature (corta!)
+git checkout -b feature/quick-feature
+# ... hacer cambios ...
 git add .
-git commit -m "hotfix: descripción del fix"
+git commit -m "feat: small incremental change"
+git push -u origin feature/quick-feature
 
-# 3. Push y crear PR directo a main
-git push -u origin hotfix/descripcion-bug
+# En GitHub: Crear PR → main
+# Esperar tests → Aprobar → Merge
+# CI/CD automático: staging → production
 ```
 
-**Luego:**
-- Crear PR de `hotfix/*` → `main`
-- Fast-track approval (solo 1 reviewer)
-- Merge y deploy
-- **IMPORTANTE:** Mergear el hotfix de vuelta a staging y develop:
-  ```bash
-  git checkout staging
-  git merge main
-  git push origin staging
-
-  git checkout develop
-  git merge staging
-  git push origin develop
-  ```
-
----
-
-## ✅ Checklist de Deployment
-
-### Antes de deploy a Staging:
-- [ ] Todos los tests pasan localmente
-- [ ] Frontend build sin errores
-- [ ] Migrations de BD revisadas
-- [ ] Environment variables actualizadas
-- [ ] Code review completado
-
-### Antes de deploy a Production:
-- [ ] Staging completamente probado
-- [ ] Tests E2E ejecutados
-- [ ] Performance testing OK
-- [ ] Security scan sin vulnerabilidades críticas
-- [ ] Backup de BD producción realizado
-- [ ] Rollback plan preparado
-- [ ] Team notificado del deployment
-- [ ] Documentación actualizada
-
----
-
-## 📊 Monitoreo Post-Deployment
-
-### Health checks automáticos:
-- Backend: `https://flowly.com/api/health`
-- Frontend: `https://flowly.com`
-- Database connectivity: Verificado en deployment
-
-### Logs en tiempo real:
+### Sincronizar con main (mientras trabajas)
 ```bash
-# Docker logs
-docker-compose logs -f backend
-docker-compose logs -f frontend
-
-# Sistema
-journalctl -u flowly -f
+# Desde tu feature branch
+git fetch origin
+git rebase origin/main
 ```
 
-### Métricas a monitorear:
-- Response time API
-- Error rate
-- Database connections
-- Memory/CPU usage
-- User traffic
+### Ver deployments
+```bash
+# Verificar workflow en GitHub
+gh run list --workflow=main.yml
+
+# Ver últimos tags (releases)
+git tag -l
+```
+
+### Rollback rápido
+```bash
+# Ver último tag estable
+git tag -l
+
+# Revertir a versión anterior
+git checkout v2025.01.05-1430
+git push origin main --force  # ⚠️ Solo emergencias
+```
 
 ---
 
-## 🎯 Mejores Prácticas
+## ✅ Checklist Pre-Merge a Main
 
-1. **Nunca hacer push directo a main**
-   - Siempre usar Pull Requests
-   - Esperar aprobaciones requeridas
+Antes de crear PR a `main`:
 
-2. **Commits semánticos:**
-   ```
-   feat: nueva funcionalidad
-   fix: corrección de bug
-   docs: documentación
-   style: formateo
-   refactor: refactorización
-   test: tests
-   chore: tareas de mantenimiento
-   ```
+- [ ] Tests pasan localmente
+- [ ] Frontend build sin errores
+- [ ] Feature está **completa** (no código a medio hacer)
+- [ ] Si no está completa, usar **Feature Flags**
+- [ ] Commit messages son claros
+- [ ] Código revisado por ti mismo
+- [ ] Sin console.logs o debug code
 
-3. **Testing antes de merge:**
-   - Tests unitarios locales
-   - Build del frontend exitoso
-   - Linting sin errores
+---
 
-4. **Code review:**
-   - Al menos 1 reviewer en develop/staging
-   - Al menos 2 reviewers en production
-   - Revisar cambios de seguridad cuidadosamente
+## 🎯 Mejores Prácticas Trunk-Based
 
-5. **Comunicación:**
-   - Notificar al team antes de deploy a production
-   - Documentar cambios en CHANGELOG
-   - Actualizar documentación técnica
+### 1. **Feature Branches Cortos**
+- ❌ MALO: Feature de 2 semanas
+- ✅ BUENO: Feature de 1-3 días
+- ✅ MEJOR: Commits directos a main (si tests están completos)
+
+### 2. **Commits Pequeños y Frecuentes**
+```bash
+# ❌ MALO: 1 commit enorme al final del día
+git commit -m "feat: toda la funcionalidad completa"
+
+# ✅ BUENO: Varios commits pequeños durante el día
+git commit -m "feat: add database model for users"
+git commit -m "feat: add API endpoint for user creation"
+git commit -m "feat: add frontend form for user registration"
+```
+
+### 3. **Feature Flags para Código Incompleto**
+```javascript
+// Si una feature toma más de 3 días, usar feature flags
+const FEATURE_NEW_DASHBOARD = process.env.FEATURE_NEW_DASHBOARD === 'true';
+
+if (FEATURE_NEW_DASHBOARD) {
+  return <NewDashboard />;
+} else {
+  return <OldDashboard />;
+}
+```
+
+### 4. **Integración Continua**
+- Hacer `git pull origin main` al menos 2 veces al día
+- Mergear main a tu feature branch frecuentemente
+- Resolver conflictos temprano
+
+### 5. **Code Review Rápido**
+- Revisar PRs en < 1 hora (ideal)
+- PRs pequeños = reviews más rápidas
+- Usar auto-merge cuando tests pasen
+
+---
+
+## 📊 Pipeline de Deployment
+
+```
+┌─────────────────────────────────────────────────┐
+│  Developer                                      │
+│  ├── git commit -m "feat: ..."                 │
+│  └── git push origin feature/x                 │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│  Pull Request → main                            │
+│  ├── Auto: Run tests                           │
+│  ├── Auto: Build frontend                      │
+│  ├── Human: Code review (1 approval)           │
+│  └── Auto: Merge when approved                 │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│  main branch updated                            │
+│  Trigger: Trunk CI/CD workflow                 │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│  Job: Test & Build                              │
+│  ├── Run backend tests                         │
+│  ├── Run frontend tests                        │
+│  └── Build production artifacts                │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│  Job: Deploy to Staging (auto)                  │
+│  ├── Deploy to staging.flowly.com              │
+│  ├── Run smoke tests                           │
+│  └── Verify health checks                      │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│  Job: Deploy to Production (manual approval)    │
+│  ├── Wait for 1 approval                       │
+│  ├── Deploy to flowly.com                      │
+│  ├── Run health checks                         │
+│  ├── Create git tag (v2025.01.05-1430)         │
+│  └── Success! 🎉                                │
+└─────────────────────────────────────────────────┘
+```
 
 ---
 
 ## 🔗 Links Útiles
 
-- **Development:** https://dev.flowly.com
 - **Staging:** https://staging.flowly.com
 - **Production:** https://flowly.com
-- **GitHub Actions:** https://github.com/[user]/flowly/actions
-- **Documentation:** README.md
+- **GitHub Actions:** https://github.com/mauriciosalazarsh/Flowly/actions
+- **Releases:** https://github.com/mauriciosalazarsh/Flowly/releases
 
 ---
 
 ## 🆘 Troubleshooting
 
-### Deployment falla en tests:
+### CI/CD falla en tests
 ```bash
 # Correr tests localmente
 cd backend && pytest tests/ -v
 cd frontend && npm test
 ```
 
-### Deployment falla en build:
+### Deployment falla
 ```bash
-# Verificar build localmente
-cd frontend && npm run build
+# Ver logs del workflow
+gh run view [run-id] --log
+
+# O en GitHub: Actions → [workflow] → [run] → Logs
 ```
 
-### Environment secrets faltantes:
+### Necesito revertir un deploy
 ```bash
-# Verificar en GitHub: Settings → Environments → [env] → Secrets
+# Opción 1: Revert el commit
+git revert HEAD
+git push origin main
+# Esto triggerea nuevo deploy automático
+
+# Opción 2: Rollback a tag anterior
+git tag -l  # Ver tags
+git reset --hard v2025.01.05-1200
+git push origin main --force  # ⚠️ Solo emergencias
 ```
 
-### Rollback necesario:
-```bash
-# Ver último tag de producción
-git tag -l
-# Revertir a tag anterior
-git checkout v2024.11.04-1430
-git push origin main --force  # ⚠️ Solo en emergencias
-```
+---
+
+## 🎓 Ventajas de Trunk-Based para Flowly
+
+✅ **Simplicidad**: Solo 1 branch principal
+✅ **Velocidad**: Deploy continuo, sin esperas
+✅ **Menos conflictos**: Integración frecuente
+✅ **Feedback rápido**: Ves tu código en staging inmediatamente
+✅ **Fácil rollback**: Tags claros por deploy
+✅ **Moderno**: Usado por Google, Facebook, Netflix
 
 ---
 
 **Última actualización:** 2025-11-05
 **Mantenido por:** Flowly Team
+**Metodología:** Trunk-Based Development
